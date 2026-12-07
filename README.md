@@ -1,4 +1,4 @@
-# Skill-Track
+# Beluga
 
 A role-based trainee outcome tracking and career progression platform. The system tracks trainee outcomes beyond course completion, provides skill gap analysis, enables course providers to align syllabi with market demand, and automates quarterly employment follow-ups.
 
