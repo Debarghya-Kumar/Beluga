@@ -1,13 +1,29 @@
+import { Suspense, lazy } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+
+import { PublicLayout } from '@/layouts/PublicLayout'
+import { ROUTES } from '@/routes/paths'
+
+const LandingPage = lazy(() => import('@/public/LandingPage'))
+
 export function App() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-background p-6 text-foreground">
-      <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Beluga</h1>
-        <p className="text-sm text-muted-foreground">
-          Frontend foundation initialized.
-        </p>
-      </div>
-    </main>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Suspense fallback={<div className="min-h-svh bg-background" />}>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path={ROUTES.public.home} element={<LandingPage />} />
+            </Route>
+            <Route
+              path="*"
+              element={<Navigate to={ROUTES.public.home} replace />}
+            />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </MotionConfig>
   )
 }
 
