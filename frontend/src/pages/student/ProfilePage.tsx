@@ -19,7 +19,7 @@ import {
   loadStudentProfile,
   saveStudentProfile,
 } from '@/features/student/student-store'
-import { useStudentCertificates } from '@/hooks/useStudentCertificates'
+import { useStudentCertificates } from '@/features/student/student-store'
 import type { Address } from '@/types/common'
 import type {
   StudentCertificate,

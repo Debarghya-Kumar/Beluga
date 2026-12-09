@@ -52,7 +52,7 @@ import {
   type PayRangeFilter,
   type RoleCategory,
 } from '@/features/student/roles/student-roles-data'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 
 type ProviderRoleSort = 'pay-desc' | 'coverage-desc' | 'exp-asc' | 'name'
 type CategoryFilter = 'all' | RoleCategory

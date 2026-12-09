@@ -48,9 +48,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { QUALIFICATION_LABELS } from '@/features/student/profile/student-profile-data'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { AdminStudentDetail } from '@/types/admin'
 
 type StudentSortOption =

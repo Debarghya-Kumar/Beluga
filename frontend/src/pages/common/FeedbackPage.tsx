@@ -27,7 +27,7 @@ import {
 } from '@/features/provider/provider-store'
 import { STUDENT_STORE_UPDATED_EVENT } from '@/features/student/student-store'
 import { toDateKey } from '@/lib/calendar'
-import { getRoleFromPathname, type DashboardRoleKey } from '@/routes/navigation'
+import { getRoleFromPathname, type DashboardRoleKey } from '@/routes/route-registry'
 import type { ProviderCourse } from '@/types/provider'
 
 function resolveFeedbackTab(

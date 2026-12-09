@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { Button } from '@/components/ui/button'
 import {
   Card,

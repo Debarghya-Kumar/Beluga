@@ -17,7 +17,7 @@ import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { InteractiveCardFrame } from '@/components/shared/MotionPrimitives'
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -27,7 +27,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import type { CatalogCourse } from '@/features/student/courses/student-courses-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import type { CareerRole } from '@/types/common'
 
 interface RecommendedCoursesSectionProps {

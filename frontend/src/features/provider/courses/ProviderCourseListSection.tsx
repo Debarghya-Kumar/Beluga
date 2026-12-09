@@ -47,7 +47,7 @@ import {
   COURSE_LEVEL_OPTIONS,
   COURSE_STATUS_LABELS,
 } from '@/features/provider/courses/provider-courses-data'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import type { CourseDifficulty, CourseStatus, ProviderCourse } from '@/types/provider'
 
 type ProviderCourseSort = 'rating' | 'enlisted' | 'duration' | 'name'

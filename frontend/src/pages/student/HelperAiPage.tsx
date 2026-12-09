@@ -11,16 +11,16 @@ import {
 import { CourseDetailDialog } from '@/features/student/courses/CourseDetailDialog'
 import type { CatalogCourse } from '@/features/student/courses/student-courses-data'
 import { INITIAL_COVERED_SKILLS } from '@/features/student/dashboard/student-dashboard-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import {
   analyzeResumeAtsScore,
   buildSampleJobDescription,
-} from '@/features/student/helper-ai/ats-scoring'
+} from '@/features/student/helper-ai/resume-evaluator'
 import {
   analyzeResumeForRoles,
   buildSampleResumeText,
   extractSkillsFromResumeText,
-} from '@/features/student/helper-ai/helper-ai-analysis'
+} from '@/features/student/helper-ai/resume-evaluator'
 import {
   HelperAiWorkspace,
   type HelperAiTab,
@@ -32,7 +32,7 @@ import {
   loadStudentResumes,
   saveStudentEnrollments,
 } from '@/features/student/student-store'
-import { useStudentGoalRoles } from '@/hooks/useStudentGoalRoles'
+import { useStudentGoalRoles } from '@/features/student/student-store'
 import type { StudentEnrollment, StudentResume } from '@/types/student'
 
 interface SnapshotConfig {

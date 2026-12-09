@@ -19,7 +19,7 @@ import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import {
   Card,
   CardAction,
@@ -57,7 +57,7 @@ import {
   type ExperienceFilter,
   type PayRangeFilter,
 } from '@/features/student/roles/student-roles-data'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 type RoleSortOption = 'best-match' | 'pay-desc' | 'exp-asc' | 'fewest-gaps'
 type SkillStatusFilter = 'all' | 'missing' | 'covered'

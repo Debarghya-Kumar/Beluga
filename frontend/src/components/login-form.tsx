@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { resolveAccountAccess } from '@/features/auth/auth-access'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 type LoginStep = 'credentials' | 'otp'
 

@@ -43,15 +43,15 @@ import {
   AVAILABLE_CAREER_ROLES,
   INITIAL_COVERED_SKILLS,
 } from '@/features/student/dashboard/student-dashboard-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import {
   STUDENT_STORE_UPDATED_EVENT,
   loadStudentEnrollments,
   saveStudentEnrollments,
 } from '@/features/student/student-store'
-import { useStudentGoalRoles } from '@/hooks/useStudentGoalRoles'
+import { useStudentGoalRoles } from '@/features/student/student-store'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { StudentEnrollment } from '@/types/student'
 
 type CoursesTab = 'all' | 'recommended' | 'providers'

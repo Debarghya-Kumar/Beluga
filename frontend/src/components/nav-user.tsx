@@ -43,14 +43,14 @@ import {
   type ColorPaletteOption,
   type ThemePreference,
 } from '@/context/theme-context'
-import { useTheme } from '@/hooks/useTheme'
+import { useTheme } from '@/context/theme-context'
 import { getInitials } from '@/lib/utils'
 import {
   ROLE_META,
   getRoleFromPathname,
   type DashboardRoleKey,
-} from '@/routes/navigation'
-import { ROUTES } from '@/routes/paths'
+} from '@/routes/route-registry'
+import { ROUTES } from '@/routes/route-registry'
 
 interface SegmentedOption<T extends string> {
   value: T

@@ -32,7 +32,7 @@ import { Textarea } from '@/components/ui/textarea'
 import type { ProviderCourseReviewItem } from '@/features/feedback/feedback-data'
 import { COURSE_STATUS_LABELS } from '@/features/provider/courses/provider-courses-data'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { ProviderCourse } from '@/types/provider'
 
 type ReviewSortOption = 'recent' | 'highest' | 'lowest'

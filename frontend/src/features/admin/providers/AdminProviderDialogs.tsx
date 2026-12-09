@@ -38,7 +38,7 @@ import {
 } from '@/features/admin/admin-data'
 import { COURSE_STATUS_LABELS } from '@/features/provider/courses/provider-courses-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import { getInitials } from '@/lib/utils'
 
 type CourseStatusFilter = 'ALL' | 'AVAILABLE' | 'DISCONTINUED'

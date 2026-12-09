@@ -13,7 +13,7 @@ import { toast } from 'sonner'
 import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Button } from '@/components/ui/button'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import {
   Card,
   CardAction,
@@ -35,7 +35,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { StudentProject, StudentResume } from '@/types/student'
-import { isSafeHttpUrl } from './student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const ALLOWED_RESUME_EXT = /\.(pdf|docx|txt)$/i

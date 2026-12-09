@@ -1,3 +1,7 @@
+import {
+  readStoredArray,
+  writeStoredJson,
+} from '@/features/shared/platform-store'
 import { INITIAL_PROVIDER_COURSES } from '@/features/provider/courses/provider-courses-data'
 import { INITIAL_PROVIDER_PROFILE } from '@/features/provider/profile/provider-profile-data'
 import {
@@ -900,30 +904,12 @@ export function toAdminProviderRecord(
   }
 }
 
-function notifyAdminStoreUpdated(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(ADMIN_STORE_UPDATED_EVENT))
-  }
-}
-
 function readStoredList<T>(key: string, fallback: T[]): T[] {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw === null) return fallback
-    const parsed = JSON.parse(raw) as unknown
-    return Array.isArray(parsed) ? (parsed as T[]) : fallback
-  } catch {
-    return fallback
-  }
+  return readStoredArray(key, fallback)
 }
 
 function writeStoredList<T>(key: string, items: T[]): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(items))
-    notifyAdminStoreUpdated()
-  } catch {
-    // Ignore storage access errors
-  }
+  writeStoredJson(key, items, ADMIN_STORE_UPDATED_EVENT)
 }
 
 export function loadPendingProviders(): PendingProvider[] {

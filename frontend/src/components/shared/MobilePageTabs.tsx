@@ -4,9 +4,9 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type {
   HeaderTabCountTone,
   HeaderTabCounts,
-} from '@/context/HeaderTabsContext'
-import { useResolvedHeaderTabMeta } from '@/hooks/useHeaderTabCounts'
-import { PAGE_TABS_BY_PATH } from '@/routes/page-tabs'
+} from '@/components/header-tabs'
+import { useResolvedHeaderTabMeta } from '@/components/header-tabs'
+import { PAGE_TABS_BY_PATH } from '@/routes/route-registry'
 
 interface MobilePageTabsProps {
   pathname: string

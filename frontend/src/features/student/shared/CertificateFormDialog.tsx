@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import type { StudentCertificate } from '@/types/student'
 
 interface CertificateFormDialogProps {

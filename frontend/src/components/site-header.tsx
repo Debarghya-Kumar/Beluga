@@ -19,21 +19,21 @@ import {
   type SidebarMode,
 } from '@/components/ui/sidebar'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useResolvedHeaderTabMeta } from '@/hooks/useHeaderTabCounts'
+import { useResolvedHeaderTabMeta } from '@/components/header-tabs'
 import { FAST_TRANSITION } from '@/lib/motion'
 import {
   getPageTitleFromPathname,
   getRoleFromPathname,
-} from '@/routes/navigation'
+} from '@/routes/route-registry'
 import {
   getPageTabsForPathname,
   resolveActivePageTab,
   type PageTabsConfig,
-} from '@/routes/page-tabs'
+} from '@/routes/route-registry'
 import type {
   HeaderTabCountTone,
   HeaderTabCounts,
-} from '@/context/HeaderTabsContext'
+} from '@/components/header-tabs'
 
 interface SiteHeaderProps {
   aiOpen?: boolean

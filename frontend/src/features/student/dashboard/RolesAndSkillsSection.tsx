@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom'
 import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import {
   Card,
   CardAction,
@@ -31,9 +31,9 @@ import {
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { CareerRole } from '@/types/common'
-import type { OverallSkillStats } from './student-skill-utils'
+import type { OverallSkillStats } from '@/features/student/student-store'
 
 interface RolesAndSkillsSectionProps {
   selectedRoles: CareerRole[]

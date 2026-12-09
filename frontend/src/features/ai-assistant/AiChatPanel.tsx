@@ -49,14 +49,14 @@ import {
   type AiMessage,
 } from '@/features/ai-assistant/ai-assistant-data'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useAiChat } from '@/hooks/useAiChat'
+import { useAiChat } from '@/context/AiChatContext'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { readStoredBoolean, writeStoredBoolean } from '@/lib/utils'
+import { readStoredBoolean, writeStoredBoolean } from '@/lib/preferences'
 import {
   getPageTitleFromPathname,
   getRoleFromPathname,
-} from '@/routes/navigation'
-import { ROUTES } from '@/routes/paths'
+} from '@/routes/route-registry'
+import { ROUTES } from '@/routes/route-registry'
 
 const AI_PAGE_HISTORY_STORAGE_KEY = 'beluga-ai-page-history-open'
 

@@ -52,15 +52,15 @@ import { AiChatPanel } from '@/features/ai-assistant/AiChatPanel'
 import type { CatalogCourse } from '@/features/student/courses/student-courses-data'
 import { AtsScoreTab } from '@/features/student/helper-ai/AtsScoreTab'
 import { ResumeSourceControls } from '@/features/student/helper-ai/ResumeSourceControls'
-import type { AtsAnalysisResult } from '@/features/student/helper-ai/ats-scoring'
+import type { AtsAnalysisResult } from '@/features/student/helper-ai/resume-evaluator'
 import {
   formatGapReportText,
   type HelperAiAnalysisResult,
-} from '@/features/student/helper-ai/helper-ai-analysis'
+} from '@/features/student/helper-ai/resume-evaluator'
 import type { CatalogCareerRole } from '@/features/student/roles/student-roles-data'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { StudentResume } from '@/types/student'
 
 export type HelperAiTab = 'chat' | 'gap-check' | 'suggestions' | 'ats-score'

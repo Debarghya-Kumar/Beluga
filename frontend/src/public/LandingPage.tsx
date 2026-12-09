@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { buttonVariants } from '@/components/ui/button'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 export default function LandingPage() {
   return (

@@ -51,10 +51,10 @@ import {
   type ProviderProfileErrorKey,
   type ProviderProfileErrors,
 } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
-import { useHeaderTabCounts } from '@/hooks/useHeaderTabCounts'
+import { isSafeHttpUrl } from '@/lib/utils'
+import { useHeaderTabCounts } from '@/components/header-tabs'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { Address, ProviderType } from '@/types/common'
 import type { ProviderProfile } from '@/types/provider'
 

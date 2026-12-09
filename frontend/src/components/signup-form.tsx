@@ -24,7 +24,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { registerAccountAccess } from '@/features/auth/auth-access'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 type SignupRole = 'student' | 'provider'
 type SignupStep = 'role' | 'details' | 'otp'

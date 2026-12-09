@@ -40,8 +40,8 @@ import {
   ROLE_NAV_ITEMS,
   getRoleFromPathname,
   type NavIconName,
-} from '@/routes/navigation'
-import { ROUTES } from '@/routes/paths'
+} from '@/routes/route-registry'
+import { ROUTES } from '@/routes/route-registry'
 
 const STATIC_ADMIN_ACCOUNT = {
   name: 'Beluga Admin',

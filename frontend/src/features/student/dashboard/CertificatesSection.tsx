@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { CertificateFormDialog } from '@/features/student/shared/CertificateFormDialog'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import type { StudentCertificate, StudentCoupon } from '@/types/student'
 
 interface CertificatesSectionProps {

@@ -28,7 +28,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { formatAdminAddress } from '@/features/admin/admin-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import { QUALIFICATION_LABELS } from '@/features/student/profile/student-profile-data'
 import { getInitials } from '@/lib/utils'
 import type { KickedProviderRecord, KickedStudentRecord } from '@/types/admin'

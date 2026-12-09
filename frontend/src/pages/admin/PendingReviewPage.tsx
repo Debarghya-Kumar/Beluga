@@ -21,7 +21,7 @@ import {
 } from '@/features/admin/pending-review/PendingReviewDialogs'
 import { PendingReviewHistorySection } from '@/features/admin/pending-review/PendingReviewHistorySection'
 import { PendingReviewSummaryCards } from '@/features/admin/pending-review/PendingReviewSummaryCards'
-import { useHeaderTabCounts } from '@/hooks/useHeaderTabCounts'
+import { useHeaderTabCounts } from '@/components/header-tabs'
 import { toDateKey } from '@/lib/calendar'
 import type {
   PendingProvider,

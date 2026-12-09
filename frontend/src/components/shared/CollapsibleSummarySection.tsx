@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { Button } from '@/components/ui/button'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { readStoredBoolean, writeStoredBoolean } from '@/lib/utils'
+import { readStoredBoolean, writeStoredBoolean } from '@/lib/preferences'
 
 interface CollapsibleSummarySectionProps {
   storageKey: string
