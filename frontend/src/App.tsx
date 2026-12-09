@@ -16,6 +16,14 @@ const StudentDashboardPage = lazy(() => import('@/pages/student/DashboardPage'))
 const StudentProfilePage = lazy(() => import('@/pages/student/ProfilePage'))
 const StudentAllRolesPage = lazy(() => import('@/pages/student/AllRolesPage'))
 
+const ProviderDashboardPage = lazy(
+  () => import('@/pages/provider/DashboardPage'),
+)
+const ProviderCoursesPage = lazy(() => import('@/pages/provider/CoursesPage'))
+const ProviderTrainersPage = lazy(() => import('@/pages/provider/TrainersPage'))
+const ProviderAllRolesPage = lazy(() => import('@/pages/provider/AllRolesPage'))
+const ProviderProfilePage = lazy(() => import('@/pages/provider/ProfilePage'))
+
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -51,6 +59,27 @@ export function App() {
               <Route
                 path={ROUTES.student.allRoles}
                 element={<StudentAllRolesPage />}
+              />
+
+              <Route
+                path={ROUTES.provider.dashboard}
+                element={<ProviderDashboardPage />}
+              />
+              <Route
+                path={ROUTES.provider.courses}
+                element={<ProviderCoursesPage />}
+              />
+              <Route
+                path={ROUTES.provider.trainers}
+                element={<ProviderTrainersPage />}
+              />
+              <Route
+                path={ROUTES.provider.allRoles}
+                element={<ProviderAllRolesPage />}
+              />
+              <Route
+                path={ROUTES.provider.profile}
+                element={<ProviderProfilePage />}
               />
             </Route>
 
