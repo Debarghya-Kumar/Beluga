@@ -70,3 +70,5 @@ HELP.md
 *.njsproj
 *.sln
 *.sw?
+
+frontend2/
