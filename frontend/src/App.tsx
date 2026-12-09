@@ -6,6 +6,8 @@ import { PublicLayout } from '@/layouts/PublicLayout'
 import { ROUTES } from '@/routes/paths'
 
 const LandingPage = lazy(() => import('@/public/LandingPage'))
+const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 
 export function App() {
   return (
@@ -15,6 +17,11 @@ export function App() {
           <Routes>
             <Route element={<PublicLayout />}>
               <Route path={ROUTES.public.home} element={<LandingPage />} />
+              <Route path={ROUTES.public.login} element={<LoginPage />} />
+              <Route
+                path={ROUTES.public.register}
+                element={<RegisterPage />}
+              />
             </Route>
             <Route
               path="*"
