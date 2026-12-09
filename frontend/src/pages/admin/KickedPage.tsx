@@ -29,7 +29,7 @@ import {
   type KickedTabValue,
 } from '@/features/admin/kicked/AdminKickedSection'
 import { AdminKickedSummaryCards } from '@/features/admin/kicked/AdminKickedSummaryCards'
-import { useHeaderTabCounts } from '@/hooks/useHeaderTabCounts'
+import { useHeaderTabCounts } from '@/components/header-tabs'
 import { toDateKey } from '@/lib/calendar'
 import type { KickedProviderRecord, KickedStudentRecord } from '@/types/admin'
 

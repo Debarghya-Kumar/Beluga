@@ -1,6 +1,6 @@
 import { addDaysToDateKey } from '@/lib/calendar'
 import { CATALOG_CAREER_ROLES } from '@/features/student/roles/student-roles-data'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { CareerRole } from '@/types/common'
 import type {
   AlternativeCourseOffer,

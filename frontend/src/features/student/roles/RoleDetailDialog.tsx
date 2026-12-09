@@ -24,7 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { CatalogCareerRole } from '@/features/student/roles/student-roles-data'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 export interface EvaluatedCatalogRole {
   role: CatalogCareerRole

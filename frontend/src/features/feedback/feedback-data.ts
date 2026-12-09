@@ -1,8 +1,13 @@
+import {
+  readStoredArray,
+  readStoredObject,
+  writeStoredJson,
+} from '@/features/shared/platform-store'
 import { INITIAL_PROVIDER_COURSES } from '@/features/provider/courses/provider-courses-data'
 import { loadProviderProfile } from '@/features/provider/provider-store'
 import { INITIAL_STUDENT_PROFILE } from '@/features/student/profile/student-profile-data'
 import { loadStudentProfile } from '@/features/student/student-store'
-import type { DashboardRoleKey } from '@/routes/navigation'
+import type { DashboardRoleKey } from '@/routes/route-registry'
 import type {
   CourseStatus,
   EnlistedStudentStatus,
@@ -96,12 +101,6 @@ export const FEEDBACK_STORE_UPDATED_EVENT = 'beluga:feedback-store-updated'
 const FEEDBACK_STORAGE_KEY = 'beluga-shared-feedback-items-v1'
 const PROVIDER_REVIEW_REPLIES_KEY =
   'beluga-provider-course-review-replies-v1'
-
-function notifyFeedbackStoreUpdated(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(FEEDBACK_STORE_UPDATED_EVENT))
-  }
-}
 
 export function getActiveFeedbackAuthor(role: DashboardRoleKey): {
   authorRole: FeedbackAuthorRole
@@ -215,49 +214,27 @@ export const INITIAL_FEEDBACK_ITEMS: FeedbackEntry[] = [
 ]
 
 export function loadFeedbackItems(): FeedbackEntry[] {
-  try {
-    const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY)
-    if (!raw) return INITIAL_FEEDBACK_ITEMS
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return INITIAL_FEEDBACK_ITEMS
-    }
-    return parsed as FeedbackEntry[]
-  } catch {
-    return INITIAL_FEEDBACK_ITEMS
-  }
+  return readStoredArray(FEEDBACK_STORAGE_KEY, INITIAL_FEEDBACK_ITEMS, {
+    allowEmpty: false,
+  })
 }
 
 export function saveFeedbackItems(items: FeedbackEntry[]): void {
-  try {
-    localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(items))
-    notifyFeedbackStoreUpdated()
-  } catch {
-    // Ignore storage access errors
-  }
+  writeStoredJson(FEEDBACK_STORAGE_KEY, items, FEEDBACK_STORE_UPDATED_EVENT)
 }
 
 export function loadProviderReviewReplies(): Record<string, string> {
-  try {
-    const raw = localStorage.getItem(PROVIDER_REVIEW_REPLIES_KEY)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw) as unknown
-    if (!parsed || typeof parsed !== 'object') return {}
-    return parsed as Record<string, string>
-  } catch {
-    return {}
-  }
+  return readStoredObject(PROVIDER_REVIEW_REPLIES_KEY, {})
 }
 
 export function saveProviderReviewReplies(
   replies: Record<string, string>,
 ): void {
-  try {
-    localStorage.setItem(PROVIDER_REVIEW_REPLIES_KEY, JSON.stringify(replies))
-    notifyFeedbackStoreUpdated()
-  } catch {
-    // Ignore storage access errors
-  }
+  writeStoredJson(
+    PROVIDER_REVIEW_REPLIES_KEY,
+    replies,
+    FEEDBACK_STORE_UPDATED_EVENT,
+  )
 }
 
 /**

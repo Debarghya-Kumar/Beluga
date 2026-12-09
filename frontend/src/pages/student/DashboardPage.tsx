@@ -18,7 +18,7 @@ import {
   INITIAL_COVERED_SKILLS,
   INITIAL_STUDY_CONSISTENCY,
 } from '@/features/student/dashboard/student-dashboard-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import { StudentSummaryCards } from '@/features/student/dashboard/StudentSummaryCards'
 import {
   STUDENT_STORE_UPDATED_EVENT,
@@ -31,10 +31,10 @@ import {
   saveStudentProjects,
   saveStudentResumes,
 } from '@/features/student/student-store'
-import { useStudentCertificates } from '@/hooks/useStudentCertificates'
-import { useStudentGoalRoles } from '@/hooks/useStudentGoalRoles'
+import { useStudentCertificates } from '@/features/student/student-store'
+import { useStudentGoalRoles } from '@/features/student/student-store'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type {
   AlternativeCourseOffer,
   StudentCertificate,

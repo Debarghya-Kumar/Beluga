@@ -45,7 +45,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
 import type { ProviderCourse, Trainer } from '@/types/provider'
 

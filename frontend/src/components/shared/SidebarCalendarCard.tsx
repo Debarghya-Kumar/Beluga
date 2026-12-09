@@ -18,7 +18,7 @@ import {
   type CalendarEvent,
 } from '@/lib/calendar'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { readStoredBoolean, writeStoredBoolean } from '@/lib/utils'
+import { readStoredBoolean, writeStoredBoolean } from '@/lib/preferences'
 
 function SidebarDayButton({
   className,

@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/table'
 import type { ProviderEvaluatedRole } from '@/features/provider/roles/provider-roles-data'
 import { formatRoleExperience } from '@/features/student/roles/student-roles-data'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 interface ProviderRoleDetailDialogProps {
   entry: ProviderEvaluatedRole | null

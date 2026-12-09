@@ -15,7 +15,7 @@ import {
   type AiChatThread,
   type AiMessage,
 } from '@/features/ai-assistant/ai-assistant-data'
-import type { DashboardRoleKey } from '@/routes/navigation'
+import type { DashboardRoleKey } from '@/routes/route-registry'
 
 const THINKING_DELAY_MS = 420
 

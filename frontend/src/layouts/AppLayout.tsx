@@ -11,7 +11,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 
 import { AiChatProvider } from '@/components/ai-chat-provider'
 import { AppSidebar } from '@/components/app-sidebar'
-import { HeaderTabsProvider } from '@/components/header-tabs-provider'
+import { HeaderTabsProvider } from '@/components/header-tabs'
 import { DashboardSkeleton } from '@/components/shared/DashboardSkeleton'
 import { GeminiViewportOverlay } from '@/components/shared/GeminiViewportOverlay'
 import {
@@ -23,13 +23,13 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AdminActivitySidebar } from '@/features/admin/sidebar/AdminActivitySidebar'
 import { AiAssistantSidebar } from '@/features/ai-assistant/AiAssistantSidebar'
 import { ProviderActivitySidebar } from '@/features/provider/sidebar/ProviderActivitySidebar'
-import { useAiChat } from '@/hooks/useAiChat'
+import { useAiChat } from '@/context/AiChatContext'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { readStoredBoolean, writeStoredBoolean } from '@/lib/utils'
+import { readStoredBoolean, writeStoredBoolean } from '@/lib/preferences'
 import {
   getRoleFromPathname,
   type DashboardRoleKey,
-} from '@/routes/navigation'
+} from '@/routes/route-registry'
 
 interface LayoutProps {
   children?: ReactNode

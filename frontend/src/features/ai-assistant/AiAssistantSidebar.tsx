@@ -13,7 +13,7 @@ import {
   loadStudentUpcomingItems,
 } from '@/features/student/student-store'
 import type { CalendarEvent } from '@/lib/calendar'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 interface AiAssistantSidebarProps {
   open: boolean

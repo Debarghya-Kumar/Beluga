@@ -32,7 +32,7 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { formatAdminAddress } from '@/features/admin/admin-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import {
   QUALIFICATION_LABELS,
   calculateAge,

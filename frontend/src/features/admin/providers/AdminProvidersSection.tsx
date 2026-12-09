@@ -52,10 +52,10 @@ import {
 } from '@/components/ui/table'
 import type { AdminProviderRecord } from '@/features/admin/admin-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
-import { useViewMode } from '@/hooks/useViewMode'
+import { isSafeHttpUrl } from '@/lib/utils'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { ProviderType } from '@/types/common'
 
 type ProviderSortOption = 'students' | 'rating' | 'courses' | 'joined' | 'name'

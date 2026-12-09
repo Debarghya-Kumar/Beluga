@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/card'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { INITIAL_COVERED_SKILLS } from '@/features/student/dashboard/student-dashboard-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import { AllRolesSection } from '@/features/student/roles/AllRolesSection'
 import {
   RoleDetailDialog,
@@ -35,9 +35,9 @@ import {
   CATALOG_CAREER_ROLES,
   type CatalogCareerRole,
 } from '@/features/student/roles/student-roles-data'
-import { useStudentGoalRoles } from '@/hooks/useStudentGoalRoles'
+import { useStudentGoalRoles } from '@/features/student/student-store'
 import { FAST_TRANSITION } from '@/lib/motion'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 type AllRolesTab = 'all' | 'goals' | 'skills'
 

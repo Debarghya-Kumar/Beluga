@@ -67,8 +67,8 @@ import {
   type StudentProfileErrors,
 } from '@/features/student/profile/student-profile-data'
 import { CertificateFormDialog } from '@/features/student/shared/CertificateFormDialog'
-import { useHeaderTabCounts } from '@/hooks/useHeaderTabCounts'
-import { ROUTES } from '@/routes/paths'
+import { useHeaderTabCounts } from '@/components/header-tabs'
+import { ROUTES } from '@/routes/route-registry'
 import type { Address } from '@/types/common'
 import type {
   StudentCertificate,

@@ -14,7 +14,7 @@ import { ActionTooltip } from '@/components/shared/ActionTooltip'
 import { InteractiveCardFrame } from '@/components/shared/MotionPrimitives'
 import { ViewModeToggle } from '@/components/shared/ViewModeToggle'
 import { Button } from '@/components/ui/button'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import {
   Card,
   CardContent,
@@ -27,7 +27,7 @@ import type {
   CatalogCourse,
   CatalogProvider,
 } from '@/features/student/courses/student-courses-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 
 interface CourseProvidersSectionProps {
   providers: CatalogProvider[]

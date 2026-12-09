@@ -1,5 +1,5 @@
 import { addDaysToDateKey, type CalendarEvent } from '@/lib/calendar'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 export interface ProviderCalendarEvent extends CalendarEvent {
   category: 'Cohort' | 'Review' | 'Deadline'

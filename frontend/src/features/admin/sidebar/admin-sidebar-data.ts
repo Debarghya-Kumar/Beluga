@@ -1,5 +1,5 @@
 import { addDaysToDateKey, type CalendarEvent } from '@/lib/calendar'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 export interface AdminCalendarEvent extends CalendarEvent {
   category: 'Audit' | 'Moderation' | 'Review'

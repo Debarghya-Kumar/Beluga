@@ -3,7 +3,7 @@ import { RiBookMarkedLine } from '@remixicon/react'
 import { cn } from 'cn'
 import { Link } from 'react-router-dom'
 
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import { FALLBACK_AUTH_COVER, getRandomAuthCover } from './auth-covers'
 
 interface AuthSplitLayoutProps {

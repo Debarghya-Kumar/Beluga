@@ -23,7 +23,7 @@ import {
   STUDENT_STORE_UPDATED_EVENT,
   loadStudentEnrollments,
 } from '@/features/student/student-store'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { AdminTaskItem } from '@/features/admin/sidebar/admin-sidebar-data'
 import type { StudentEnrollment } from '@/types/student'
 

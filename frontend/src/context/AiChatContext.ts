@@ -1,10 +1,10 @@
-import { createContext } from 'react'
+import { createContext, useContext } from 'react'
 
 import type {
   AiChatThread,
   AiMessage,
 } from '@/features/ai-assistant/ai-assistant-data'
-import type { DashboardRoleKey } from '@/routes/navigation'
+import type { DashboardRoleKey } from '@/routes/route-registry'
 
 export interface AiChatContextValue {
   threads: AiChatThread[]
@@ -26,3 +26,11 @@ export interface AiChatContextValue {
 }
 
 export const AiChatContext = createContext<AiChatContextValue | null>(null)
+
+export function useAiChat(): AiChatContextValue {
+  const ctx = useContext(AiChatContext)
+  if (!ctx) {
+    throw new Error('useAiChat must be used within an AiChatProvider.')
+  }
+  return ctx
+}

@@ -54,8 +54,8 @@ import {
   formatAdminAddress,
 } from '@/features/admin/admin-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
-import { useViewMode } from '@/hooks/useViewMode'
+import { isSafeHttpUrl } from '@/lib/utils'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
 import type { PendingProvider } from '@/types/admin'
 import type { ProviderType } from '@/types/common'

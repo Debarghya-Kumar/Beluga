@@ -7,21 +7,11 @@ export function getInitials(name: string, fallback = 'ST'): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
-export function readStoredBoolean(key: string, fallback: boolean): boolean {
+export function isSafeHttpUrl(rawUrl: string): boolean {
   try {
-    const raw = localStorage.getItem(key)
-    if (raw === 'true') return true
-    if (raw === 'false') return false
+    const parsed = new URL(rawUrl)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
   } catch {
-    // Ignore storage access errors
-  }
-  return fallback
-}
-
-export function writeStoredBoolean(key: string, value: boolean): void {
-  try {
-    localStorage.setItem(key, String(value))
-  } catch {
-    // Ignore storage access errors
+    return false
   }
 }

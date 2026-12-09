@@ -52,7 +52,7 @@ import {
   type FeedbackTabValue,
 } from '@/features/feedback/feedback-data'
 import { getInitials } from '@/lib/utils'
-import type { DashboardRoleKey } from '@/routes/navigation'
+import type { DashboardRoleKey } from '@/routes/route-registry'
 
 type SortOption = 'recent' | 'helpful' | 'rating'
 

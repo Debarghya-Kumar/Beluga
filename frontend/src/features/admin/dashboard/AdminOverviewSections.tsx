@@ -26,7 +26,7 @@ import type { AdminProviderRecord } from '@/features/admin/admin-data'
 import type { FeedbackEntry } from '@/features/feedback/feedback-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type {
   AdminStudentDetail,
   KickedProviderRecord,

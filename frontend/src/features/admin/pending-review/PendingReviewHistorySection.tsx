@@ -46,7 +46,7 @@ import {
 } from '@/components/ui/table'
 import { formatAdminAddress } from '@/features/admin/admin-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
 import type {
   PendingReviewDecisionRecord,

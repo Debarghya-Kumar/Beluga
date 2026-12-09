@@ -26,7 +26,7 @@ import {
   type FeedbackEntry,
   type ProviderCourseReviewItem,
 } from '@/features/feedback/feedback-data'
-import type { DashboardRoleKey } from '@/routes/navigation'
+import type { DashboardRoleKey } from '@/routes/route-registry'
 
 interface FeedbackSummaryCardsProps {
   roleKey: DashboardRoleKey

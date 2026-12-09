@@ -1,4 +1,4 @@
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import type { ProviderType } from '@/types/common'
 import type { ProviderProfile } from '@/types/provider'
 

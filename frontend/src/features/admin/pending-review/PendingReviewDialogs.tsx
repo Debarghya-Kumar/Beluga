@@ -35,7 +35,7 @@ import {
   formatAdminAddress,
 } from '@/features/admin/admin-data'
 import { PROVIDER_TYPE_LABELS } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import { getInitials } from '@/lib/utils'
 import type {
   PendingProvider,

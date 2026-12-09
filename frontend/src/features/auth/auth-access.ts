@@ -1,7 +1,7 @@
 import { PROVIDER_ACCOUNT_EMAIL } from '@/features/provider/profile/provider-profile-data'
 import { STUDENT_ACCOUNT_EMAIL } from '@/features/student/profile/student-profile-data'
-import type { DashboardRoleKey } from '@/routes/navigation'
-import { ROUTES } from '@/routes/paths'
+import type { DashboardRoleKey } from '@/routes/route-registry'
+import { ROUTES } from '@/routes/route-registry'
 
 const ACCOUNT_ROLES_STORAGE_KEY = 'beluga-registered-account-roles'
 

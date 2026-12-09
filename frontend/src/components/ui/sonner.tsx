@@ -1,6 +1,6 @@
 "use client"
 
-import { useTheme } from "@/hooks/useTheme"
+import { useTheme } from "@/context/theme-context"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { RiCheckboxCircleLine, RiInformationLine, RiErrorWarningLine, RiCloseCircleLine, RiLoaderLine } from "@remixicon/react"
 

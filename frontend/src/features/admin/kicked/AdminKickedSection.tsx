@@ -44,9 +44,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import type { UnifiedKickedEntry } from '@/features/admin/kicked/AdminKickedDialogs'
-import { useViewMode } from '@/hooks/useViewMode'
+import { useViewMode } from '@/lib/preferences'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 
 export type KickedTabValue = 'all' | 'providers' | 'students'
 

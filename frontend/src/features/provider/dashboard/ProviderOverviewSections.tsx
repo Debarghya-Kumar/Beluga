@@ -29,7 +29,7 @@ import { COURSE_STATUS_LABELS } from '@/features/provider/courses/provider-cours
 import type { ProviderEvaluatedRole } from '@/features/provider/roles/provider-roles-data'
 import { formatRoleExperience } from '@/features/student/roles/student-roles-data'
 import { getInitials } from '@/lib/utils'
-import { ROUTES } from '@/routes/paths'
+import { ROUTES } from '@/routes/route-registry'
 import type { ProviderCourse, Trainer } from '@/types/provider'
 
 interface ProviderOverviewSectionsProps {

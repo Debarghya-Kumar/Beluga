@@ -6,14 +6,14 @@ import {
   INITIAL_COVERED_SKILLS,
   INITIAL_SELECTED_ROLE_IDS,
 } from '@/features/student/dashboard/student-dashboard-data'
-import { computeSkillStats } from '@/features/student/dashboard/student-skill-utils'
+import { computeSkillStats } from '@/features/student/student-store'
 import {
   loadStudentEnrollments,
   loadStudentProjects,
   loadStudentResumes,
 } from '@/features/student/student-store'
-import type { DashboardRoleKey } from '@/routes/navigation'
-import { ROUTES } from '@/routes/paths'
+import type { DashboardRoleKey } from '@/routes/route-registry'
+import { ROUTES } from '@/routes/route-registry'
 
 export interface AiQuickAction {
   label: string

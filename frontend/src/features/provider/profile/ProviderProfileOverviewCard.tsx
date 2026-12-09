@@ -22,7 +22,7 @@ import {
   PROVIDER_ACCOUNT_HANDLE,
   PROVIDER_TYPE_LABELS,
 } from '@/features/provider/profile/provider-profile-data'
-import { isSafeHttpUrl } from '@/features/student/dashboard/student-skill-utils'
+import { isSafeHttpUrl } from '@/lib/utils'
 import { getInitials } from '@/lib/utils'
 import type { ProviderProfile } from '@/types/provider'
 

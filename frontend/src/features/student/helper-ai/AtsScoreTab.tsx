@@ -43,7 +43,7 @@ import {
   type AtsAnalysisResult,
   type AtsCheckStatus,
   type AtsRatingLabel,
-} from '@/features/student/helper-ai/ats-scoring'
+} from '@/features/student/helper-ai/resume-evaluator'
 import type { CatalogCareerRole } from '@/features/student/roles/student-roles-data'
 import { FAST_TRANSITION } from '@/lib/motion'
 import type { StudentResume } from '@/types/student'
