@@ -1,79 +1,20 @@
 BEGIN;
 
-DROP TABLE IF EXISTS platform_moderation_history CASCADE;
-DROP TABLE IF EXISTS follow_up_logs CASCADE;
-DROP TABLE IF EXISTS follow_ups CASCADE;
-DROP TABLE IF EXISTS follow_up_batches CASCADE;
-DROP TABLE IF EXISTS course_improvement_insights CASCADE;
-DROP TABLE IF EXISTS course_enrolment_history CASCADE;
-DROP TABLE IF EXISTS course_reviews CASCADE;
-DROP TABLE IF EXISTS course_trainers CASCADE;
-DROP TABLE IF EXISTS course_resources CASCADE;
-DROP TABLE IF EXISTS trainers CASCADE;
-DROP TABLE IF EXISTS trainee_resumes CASCADE;
-DROP TABLE IF EXISTS trainee_projects CASCADE;
-DROP TABLE IF EXISTS trainee_target_roles CASCADE;
-DROP TABLE IF EXISTS role_required_skills CASCADE;
-DROP TABLE IF EXISTS roles CASCADE;
-DROP TABLE IF EXISTS salary_history CASCADE;
-DROP TABLE IF EXISTS employment_records CASCADE;
-DROP TABLE IF EXISTS employers CASCADE;
-DROP TABLE IF EXISTS certifications CASCADE;
-DROP TABLE IF EXISTS trainee_skills CASCADE;
-DROP TABLE IF EXISTS course_enrolments CASCADE;
-DROP TABLE IF EXISTS course_skills CASCADE;
-DROP TABLE IF EXISTS courses CASCADE;
-DROP TABLE IF EXISTS skills CASCADE;
-DROP TABLE IF EXISTS course_providers CASCADE;
-DROP TABLE IF EXISTS trainee_address CASCADE;
-DROP TABLE IF EXISTS trainees CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN (
+        SELECT tablename
+        FROM pg_tables
+        WHERE schemaname = 'public'
+          AND tablename <> 'flyway_schema_history'
+    ) LOOP
+        EXECUTE 'DROP TABLE IF EXISTS public.' || quote_ident(r.tablename) || ' CASCADE';
+    END LOOP;
+END $$;
+
 DROP FUNCTION IF EXISTS set_updated_at() CASCADE;
-DROP TYPE IF EXISTS non_placement_category CASCADE;
-DROP TYPE IF EXISTS domain_category CASCADE;
-DROP TYPE IF EXISTS education_level CASCADE;
-
-CREATE TYPE education_level AS ENUM (
-    '10TH',
-    '12TH',
-    'GRADUATION',
-    'POST_GRADUATION',
-    'PHD'
-);
-
-CREATE TYPE domain_category AS ENUM (
-    'SOFTWARE_ENGINEERING',
-    'WEB_DEVELOPMENT',
-    'MOBILE_DEVELOPMENT',
-    'GAME_DEVELOPMENT',
-    'CLOUD_COMPUTING',
-    'DEVOPS_SYSADMIN',
-    'SYSTEMS_ENGINEERING',
-    'CYBERSECURITY',
-    'NETWORKING_TELECOM',
-    'DATABASE_ADMINISTRATION',
-    'IT_SUPPORT_HELP_DESK',
-    'AI_MACHINE_LEARNING',
-    'DATA_SCIENCE',
-    'BUSINESS_ANALYTICS',
-    'IOT',
-    'ROBOTICS_AUTOMATION',
-    'BLOCKCHAIN_WEB3',
-    'AR_VR_SPATIAL_COMPUTING',
-    'HARDWARE_ENGINEERING',
-    'UI_UX_DESIGN',
-    'QA_TESTING'
-);
-
-CREATE TYPE non_placement_category AS ENUM (
-    'HIGHER_STUDIES',
-    'EXAM_PREPARATION',
-    'SKILL_GAP',
-    'LACK_OF_OPPORTUNITIES',
-    'PERSONAL_OR_FAMILY',
-    'HEALTH',
-    'OTHER'
-);
 
 CREATE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
@@ -84,546 +25,412 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TABLE users (
-    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    email         VARCHAR(255) NOT NULL,
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email VARCHAR(255) NOT NULL CHECK (length(trim(email)) > 0),
     password_hash VARCHAR(255) NOT NULL,
-    role          VARCHAR(30) NOT NULL
-                  CHECK (role IN ('ADMIN', 'COURSE_PROVIDER', 'TRAINEE')),
-    avatar_url    VARCHAR(500),
-    is_active     BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    role VARCHAR(20) NOT NULL CHECK (role IN ('STUDENT', 'COURSE_PROVIDER', 'ADMIN')),
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
+        CHECK (status IN ('PENDING_REVIEW', 'ACTIVE', 'REJECTED', 'RESTRICTED', 'KICKED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_users_role_status_initial CHECK (
+        role = 'COURSE_PROVIDER' OR status NOT IN ('PENDING_REVIEW', 'REJECTED')
+    )
 );
 
-CREATE TABLE trainees (
-    id                             BIGINT PRIMARY KEY
-                                   REFERENCES users(id) ON DELETE CASCADE,
-    name                           VARCHAR(150) NOT NULL,
-    date_of_birth                  DATE,
-    last_educational_qualification education_level,
-    phone_primary                  VARCHAR(20),
-    phone_secondary                VARCHAR(20),
-    current_employment_status      VARCHAR(30) NOT NULL DEFAULT 'NOT_EMPLOYED'
-                                   CHECK (current_employment_status IN (
-                                       'FULL_TIME', 'PART_TIME', 'INTERNSHIP',
-                                       'SELF_EMPLOYED', 'NOT_EMPLOYED'
-                                   )),
-    non_placement_reason_category  non_placement_category,
-    non_placement_reason           TEXT,
-    data_tracking_consent          BOOLEAN NOT NULL DEFAULT FALSE,
-    consecutive_missed_emails      SMALLINT NOT NULL DEFAULT 0
-                                   CHECK (consecutive_missed_emails >= 0),
-    is_removed                     BOOLEAN NOT NULL DEFAULT FALSE,
-    removal_type                   VARCHAR(30)
-                                   CHECK (removal_type IN ('KICKED', 'MISSED_EMAILS', 'SELF_REQUESTED')),
-    removal_reason                 TEXT,
-    removed_by                     BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    removed_at                     TIMESTAMPTZ,
-    created_at                     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at                     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT chk_trainee_removal_state
-        CHECK (
-            (
-                NOT is_removed
-                AND phone_primary IS NOT NULL
-                AND removal_type IS NULL
-                AND removal_reason IS NULL
-                AND removed_by IS NULL
-                AND removed_at IS NULL
-            )
-            OR (
-                is_removed
-                AND removal_type IS NOT NULL
-                AND removal_reason IS NOT NULL
-                AND removed_at IS NOT NULL
-                AND NOT data_tracking_consent
-            )
-        ),
-    CONSTRAINT chk_trainee_non_placement
-        CHECK (
-            current_employment_status = 'NOT_EMPLOYED'
-            OR (non_placement_reason_category IS NULL AND non_placement_reason IS NULL)
-        )
-);
-
-CREATE TABLE trainee_address (
-    id           BIGINT PRIMARY KEY
-                 REFERENCES trainees(id) ON DELETE CASCADE,
-    address_line VARCHAR(250) NOT NULL,
-    city         VARCHAR(100),
-    district     VARCHAR(100) NOT NULL,
-    state        VARCHAR(100) NOT NULL,
-    pincode      VARCHAR(10) NOT NULL,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE students (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
+    full_name VARCHAR(150) NOT NULL,
+    date_of_birth DATE NOT NULL CHECK (date_of_birth <= CURRENT_DATE),
+    last_qualification VARCHAR(20) NOT NULL CHECK (last_qualification IN ('10TH', '12TH', 'UNDERGRAD', 'POST_GRAD', 'PHD')),
+    primary_phone VARCHAR(20) NOT NULL,
+    secondary_phone VARCHAR(20),
+    employment_status VARCHAR(50) NOT NULL CHECK (employment_status IN ('EMPLOYED', 'STUDENT')),
+    employer VARCHAR(150),
+    current_job_role VARCHAR(100),
+    address_line VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    district VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    pincode VARCHAR(15) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_student_employment_fields CHECK (
+        employment_status = 'EMPLOYED'
+        OR (employer IS NULL AND current_job_role IS NULL)
+    )
 );
 
 CREATE TABLE course_providers (
-    id              BIGINT PRIMARY KEY
-                    REFERENCES users(id) ON DELETE CASCADE,
-    name            VARCHAR(200) NOT NULL,
-    owner_name      VARCHAR(150) NOT NULL,
-    provider_type   VARCHAR(50) NOT NULL
-                    CHECK (provider_type IN ('GOVERNMENT', 'PRIVATE')),
-    phone           VARCHAR(20) NOT NULL,
-    description     TEXT,
-    website_url     VARCHAR(255),
-    avg_rating      NUMERIC(2,1) NOT NULL DEFAULT 0.0
-                    CHECK (avg_rating >= 0.0 AND avg_rating <= 5.0),
-    approval_status VARCHAR(20) NOT NULL DEFAULT 'PENDING'
-                    CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')),
-    is_removed      BOOLEAN NOT NULL DEFAULT FALSE,
-    removal_reason  TEXT,
-    removed_by      BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    removed_at      TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT chk_provider_removal_state
-        CHECK (
-            (
-                NOT is_removed
-                AND removal_reason IS NULL
-                AND removed_by IS NULL
-                AND removed_at IS NULL
-            )
-            OR (
-                is_removed
-                AND removal_reason IS NOT NULL
-                AND removed_at IS NOT NULL
-            )
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
+    name VARCHAR(150) NOT NULL,
+    owner_name VARCHAR(150) NOT NULL,
+    provider_type VARCHAR(15) NOT NULL CHECK (provider_type IN ('PRIVATE', 'GOVERNMENT')),
+    primary_phone VARCHAR(20) NOT NULL,
+    secondary_phone VARCHAR(20),
+    website_url VARCHAR(255) CHECK (website_url IS NULL OR website_url ~* '^https?://'),
+    address_line VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    district VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    pincode VARCHAR(15) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'PENDING_REVIEW'
+        CHECK (approval_status IN ('PENDING_REVIEW', 'APPROVED', 'REJECTED')),
+    approved_by BIGINT REFERENCES users(id) ON DELETE RESTRICT,
+    approved_at TIMESTAMPTZ,
+    rejected_by BIGINT REFERENCES users(id) ON DELETE RESTRICT,
+    rejected_at TIMESTAMPTZ,
+    rejection_reason TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_provider_approval_state CHECK (
+        (
+            approval_status = 'PENDING_REVIEW'
+            AND approved_by IS NULL AND approved_at IS NULL
+            AND rejected_by IS NULL AND rejected_at IS NULL AND rejection_reason IS NULL
         )
+        OR (
+            approval_status = 'APPROVED'
+            AND approved_by IS NOT NULL AND approved_at IS NOT NULL
+            AND rejected_by IS NULL AND rejected_at IS NULL AND rejection_reason IS NULL
+        )
+        OR (
+            approval_status = 'REJECTED'
+            AND approved_by IS NULL AND approved_at IS NULL
+            AND rejected_by IS NOT NULL AND rejected_at IS NOT NULL
+            AND rejection_reason IS NOT NULL AND length(trim(rejection_reason)) > 0
+        )
+    )
 );
 
 CREATE TABLE trainers (
-    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    provider_id    BIGINT NOT NULL
-                   REFERENCES course_providers(id) ON DELETE CASCADE,
-    name           VARCHAR(150) NOT NULL,
-    email          VARCHAR(255),
-    phone          VARCHAR(20),
-    specialization VARCHAR(200),
-    bio            TEXT,
-    avg_rating     NUMERIC(2,1) NOT NULL DEFAULT 0.0
-                   CHECK (avg_rating >= 0.0 AND avg_rating <= 5.0),
-    is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    provider_id BIGINT NOT NULL REFERENCES course_providers(user_id) ON DELETE RESTRICT,
+    full_name VARCHAR(150) NOT NULL,
+    qualifications TEXT NOT NULL,
+    primary_phone VARCHAR(20) NOT NULL,
+    secondary_phone VARCHAR(20),
+    address_line VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    district VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    pincode VARCHAR(15) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_trainers_id_provider UNIQUE (id, provider_id)
 );
 
 CREATE TABLE skills (
-    id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name     VARCHAR(120) UNIQUE NOT NULL,
-    category domain_category NOT NULL
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL CHECK (length(trim(name)) > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE career_roles (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    title VARCHAR(150) NOT NULL CHECK (length(trim(title)) > 0),
+    description TEXT,
+    min_pay_lpa NUMERIC(6, 2) NOT NULL CHECK (min_pay_lpa >= 0),
+    max_pay_lpa NUMERIC(6, 2) NOT NULL CHECK (max_pay_lpa >= min_pay_lpa),
+    experience_years_required NUMERIC(4, 1) NOT NULL CHECK (experience_years_required >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE role_skills (
+    role_id BIGINT NOT NULL REFERENCES career_roles(id) ON DELETE CASCADE,
+    skill_id BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+    PRIMARY KEY (role_id, skill_id)
+);
+
+CREATE TABLE student_target_roles (
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE CASCADE,
+    role_id BIGINT NOT NULL REFERENCES career_roles(id) ON DELETE CASCADE,
+    added_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (student_id, role_id)
+);
+
+CREATE TABLE student_skills (
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE CASCADE,
+    skill_id BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+    acquired_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (student_id, skill_id)
+);
+
+CREATE TABLE student_resumes (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    file_key VARCHAR(500) NOT NULL,
+    uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE student_projects (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    project_url VARCHAR(500) CHECK (project_url IS NULL OR project_url ~* '^https?://'),
+    repo_url VARCHAR(500) CHECK (repo_url IS NULL OR repo_url ~* '^https?://'),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE courses (
-    id                         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    provider_id                BIGINT NOT NULL
-                               REFERENCES course_providers(id) ON DELETE CASCADE,
-    name                       VARCHAR(200) NOT NULL,
-    description                TEXT,
-    category                   domain_category NOT NULL,
-    duration_weeks             INTEGER NOT NULL CHECK (duration_weeks > 0),
-    level                      VARCHAR(30) NOT NULL
-                               CHECK (level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
-    avg_rating                 NUMERIC(2,1) NOT NULL DEFAULT 0.0
-                               CHECK (avg_rating >= 0.0 AND avg_rating <= 5.0),
-    certificate_title          VARCHAR(200),
-    certificate_preview_s3_key VARCHAR(500),
-    is_available               BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at                 TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at                 TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    provider_id BIGINT NOT NULL REFERENCES course_providers(user_id) ON DELETE RESTRICT,
+    name VARCHAR(200) NOT NULL,
+    description TEXT NOT NULL,
+    level VARCHAR(20) NOT NULL CHECK (level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
+    duration_days INT NOT NULL CHECK (duration_days > 0),
+    certificate_template_key VARCHAR(500) CHECK (certificate_template_key IS NULL OR length(trim(certificate_template_key)) > 0),
+    status VARCHAR(35) NOT NULL DEFAULT 'AVAILABLE'
+        CHECK (status IN ('AVAILABLE', 'DISCONTINUED', 'SUSPENDED_UNTRUSTED_PROVIDER')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_courses_id_provider UNIQUE (id, provider_id)
 );
 
-CREATE TABLE course_resources (
-    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    course_id     BIGINT NOT NULL
-                  REFERENCES courses(id) ON DELETE CASCADE,
-    title         VARCHAR(200) NOT NULL,
-    resource_type VARCHAR(30) NOT NULL
-                  CHECK (resource_type IN ('VIDEO', 'PDF', 'DOCUMENT', 'LINK', 'OTHER')),
-    resource_url  VARCHAR(1000) NOT NULL,
-    thumbnail_url VARCHAR(1000),
-    display_order SMALLINT NOT NULL DEFAULT 0 CHECK (display_order >= 0),
-    uploaded_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    is_active     BOOLEAN NOT NULL DEFAULT TRUE,
-
-    CONSTRAINT chk_video_thumbnail
-        CHECK (resource_type <> 'VIDEO' OR thumbnail_url IS NOT NULL)
-);
-
-CREATE TABLE course_trainers (
-    course_id   BIGINT NOT NULL,
-    trainer_id  BIGINT NOT NULL,
-    provider_id BIGINT NOT NULL,
-    assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (course_id, trainer_id),
-
-    CONSTRAINT fk_course_trainers_course_provider
-        FOREIGN KEY (course_id, provider_id)
-        REFERENCES courses(id, provider_id) ON DELETE CASCADE,
-    CONSTRAINT fk_course_trainers_trainer_provider
-        FOREIGN KEY (trainer_id, provider_id)
-        REFERENCES trainers(id, provider_id) ON DELETE CASCADE
+CREATE TABLE student_certificates (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE RESTRICT,
+    course_id BIGINT REFERENCES courses(id) ON DELETE RESTRICT,
+    title VARCHAR(200) NOT NULL,
+    issuer_name VARCHAR(150),
+    certificate_key VARCHAR(500) NOT NULL,
+    is_external BOOLEAN NOT NULL DEFAULT FALSE,
+    issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_certificate_origin CHECK (
+        (is_external = TRUE AND course_id IS NULL AND issuer_name IS NOT NULL AND length(trim(issuer_name)) > 0)
+        OR
+        (is_external = FALSE AND course_id IS NOT NULL)
+    )
 );
 
 CREATE TABLE course_skills (
     course_id BIGINT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
-    skill_id  BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+    skill_id BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
     PRIMARY KEY (course_id, skill_id)
 );
 
-CREATE TABLE course_enrolments (
-    id                 BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    trainee_id         BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    course_id          BIGINT NOT NULL REFERENCES courses(id) ON DELETE RESTRICT,
-    enrolled_at        DATE NOT NULL DEFAULT CURRENT_DATE,
-    completed_at       DATE,
-    terminated_at      TIMESTAMPTZ,
-    terminated_by      BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    status             VARCHAR(30) NOT NULL DEFAULT 'IN_PROGRESS'
-                       CHECK (status IN ('IN_PROGRESS', 'COMPLETED', 'DROPPED', 'KICKED')),
-    termination_reason TEXT,
-    provider_remark    TEXT,
-    updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT chk_enrolment_termination
-        CHECK (
-            (
-                status NOT IN ('DROPPED', 'KICKED')
-                AND termination_reason IS NULL
-                AND terminated_at IS NULL
-                AND terminated_by IS NULL
-            )
-            OR (
-                status IN ('DROPPED', 'KICKED')
-                AND termination_reason IS NOT NULL
-                AND terminated_at IS NOT NULL
-            )
-        ),
-    CONSTRAINT chk_enrolment_completion
-        CHECK ((status = 'COMPLETED') = (completed_at IS NOT NULL)),
-    CONSTRAINT chk_enrolment_dates
-        CHECK (completed_at IS NULL OR completed_at >= enrolled_at),
-    UNIQUE (trainee_id, course_id)
+CREATE TABLE course_trainers (
+    course_id BIGINT NOT NULL,
+    trainer_id BIGINT NOT NULL,
+    provider_id BIGINT NOT NULL,
+    PRIMARY KEY (course_id, trainer_id),
+    CONSTRAINT fk_course_trainers_course_provider
+        FOREIGN KEY (course_id, provider_id) REFERENCES courses(id, provider_id) ON DELETE CASCADE,
+    CONSTRAINT fk_course_trainers_trainer_provider
+        FOREIGN KEY (trainer_id, provider_id) REFERENCES trainers(id, provider_id) ON DELETE CASCADE
 );
 
-CREATE TABLE course_enrolment_history (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    enrolment_id BIGINT NOT NULL
-                 REFERENCES course_enrolments(id) ON DELETE CASCADE,
-    old_status   VARCHAR(30)
-                 CHECK (old_status IN ('IN_PROGRESS', 'COMPLETED', 'DROPPED', 'KICKED')),
-    new_status   VARCHAR(30) NOT NULL
-                 CHECK (new_status IN ('IN_PROGRESS', 'COMPLETED', 'DROPPED', 'KICKED')),
-    reason       TEXT,
-    changed_by   BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    changed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+CREATE TABLE course_materials (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    course_id BIGINT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    file_key VARCHAR(500) NOT NULL,
+    uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
-    CONSTRAINT chk_enrolment_history_status_change
-        CHECK (old_status IS NULL OR old_status <> new_status),
-    CONSTRAINT chk_enrolment_history_reason
-        CHECK (new_status NOT IN ('DROPPED', 'KICKED') OR reason IS NOT NULL)
+CREATE TABLE course_videos (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    course_id BIGINT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    file_key VARCHAR(500) NOT NULL,
+    sequence_order INT NOT NULL CHECK (sequence_order > 0),
+    file_size_bytes BIGINT NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes < 209715200),
+    uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_course_videos_id_course UNIQUE (id, course_id),
+    CONSTRAINT uq_course_videos_sequence UNIQUE (course_id, sequence_order) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE TABLE enrollments (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE RESTRICT,
+    course_id BIGINT NOT NULL REFERENCES courses(id) ON DELETE RESTRICT,
+    status VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS' CHECK (status IN ('IN_PROGRESS', 'COMPLETED', 'KICKED')),
+    is_revising BOOLEAN NOT NULL DEFAULT FALSE,
+    last_watched_video_id BIGINT,
+    enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    completed_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (student_id, course_id),
+    CONSTRAINT uq_enrollments_id_course UNIQUE (id, course_id),
+    CONSTRAINT fk_enrollments_last_watched_video
+        FOREIGN KEY (last_watched_video_id, course_id)
+        REFERENCES course_videos(id, course_id)
+        ON DELETE SET NULL (last_watched_video_id),
+    CONSTRAINT chk_enrollment_state CHECK (
+        (status = 'COMPLETED' AND completed_at IS NOT NULL AND completed_at >= enrolled_at)
+        OR
+        (status IN ('IN_PROGRESS', 'KICKED') AND completed_at IS NULL AND is_revising = FALSE)
+    )
+);
+
+CREATE TABLE course_kicks (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    enrollment_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+    kicked_by_provider_id BIGINT NOT NULL,
+    reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+    kicked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_course_kicks_id_enrollment UNIQUE (id, enrollment_id),
+    CONSTRAINT fk_course_kicks_enrollment_course
+        FOREIGN KEY (enrollment_id, course_id) REFERENCES enrollments(id, course_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_course_kicks_course_provider
+        FOREIGN KEY (course_id, kicked_by_provider_id) REFERENCES courses(id, provider_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE course_rejoin_requests (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    enrollment_id BIGINT NOT NULL REFERENCES enrollments(id) ON DELETE RESTRICT,
+    course_kick_id BIGINT NOT NULL,
+    student_message TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    reviewed_at TIMESTAMPTZ,
+    CONSTRAINT fk_rejoin_kick_enrollment
+        FOREIGN KEY (course_kick_id, enrollment_id) REFERENCES course_kicks(id, enrollment_id) ON DELETE RESTRICT,
+    CONSTRAINT chk_rejoin_review_state CHECK (
+        (status = 'PENDING' AND reviewed_at IS NULL)
+        OR
+        (status IN ('APPROVED', 'REJECTED') AND reviewed_at IS NOT NULL AND reviewed_at >= requested_at)
+    )
 );
 
 CREATE TABLE course_reviews (
-    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    trainee_id BIGINT NOT NULL,
-    course_id  BIGINT NOT NULL,
-    rating     SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    review     TEXT,
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+    rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT fk_course_review_enrolment
-        FOREIGN KEY (trainee_id, course_id)
-        REFERENCES course_enrolments(trainee_id, course_id)
-        ON DELETE CASCADE,
-    CONSTRAINT uq_course_review_trainee_course
-        UNIQUE (trainee_id, course_id)
+    UNIQUE (student_id, course_id),
+    CONSTRAINT fk_course_reviews_enrollment
+        FOREIGN KEY (student_id, course_id) REFERENCES enrollments(student_id, course_id) ON DELETE RESTRICT
 );
 
-CREATE TABLE course_improvement_insights (
-    course_id             BIGINT PRIMARY KEY
-                          REFERENCES courses(id) ON DELETE CASCADE,
-    summary               TEXT NOT NULL,
-    suggested_topics      JSONB,
-    based_on_review_count INTEGER NOT NULL DEFAULT 0 CHECK (based_on_review_count >= 0),
-    generated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE certification_coupons (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    student_id BIGINT NOT NULL REFERENCES students(user_id) ON DELETE RESTRICT,
+    source_enrollment_id BIGINT NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
+    replacement_enrollment_id BIGINT UNIQUE REFERENCES enrollments(id) ON DELETE RESTRICT,
+    code VARCHAR(64) NOT NULL UNIQUE CHECK (length(trim(code)) > 0),
+    discount_percent SMALLINT NOT NULL DEFAULT 95 CHECK (discount_percent = 95),
+    redeemed_course_id BIGINT REFERENCES courses(id) ON DELETE RESTRICT,
+    issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    used_at TIMESTAMPTZ,
+    CONSTRAINT chk_coupon_different_enrollments CHECK (
+        replacement_enrollment_id IS NULL OR replacement_enrollment_id <> source_enrollment_id
+    ),
+    CONSTRAINT chk_coupon_redemption_state CHECK (
+        (used_at IS NULL AND redeemed_course_id IS NULL)
+        OR
+        (used_at IS NOT NULL AND used_at >= issued_at)
+    )
 );
 
-CREATE TABLE trainee_skills (
-    trainee_id        BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    skill_id          BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
-    proficiency_level VARCHAR(30) NOT NULL DEFAULT 'BEGINNER'
-                      CHECK (proficiency_level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
-    source            VARCHAR(30) NOT NULL
-                      CHECK (source IN ('COURSE_COMPLETION', 'ASSESSMENT', 'SELF_REPORTED', 'RESUME_ATS')),
-    acquired_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (trainee_id, skill_id)
+CREATE TABLE platform_feedback (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    feedback_type VARCHAR(20) NOT NULL CHECK (feedback_type IN ('SITE_SUGGESTION', 'REPORT')),
+    target_type VARCHAR(30) NOT NULL DEFAULT 'GENERAL'
+        CHECK (target_type IN ('COURSE', 'COURSE_PROVIDER', 'STUDENT', 'REVIEW', 'GENERAL')),
+    target_id BIGINT,
+    content TEXT NOT NULL CHECK (length(trim(content)) > 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'REVIEWED', 'RESOLVED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_platform_feedback_target CHECK (
+        (target_type = 'GENERAL' AND target_id IS NULL)
+        OR
+        (target_type IN ('COURSE', 'COURSE_PROVIDER', 'STUDENT', 'REVIEW') AND target_id IS NOT NULL)
+    ),
+    CONSTRAINT chk_platform_feedback_type_target CHECK (
+        feedback_type = 'SITE_SUGGESTION' OR target_type <> 'GENERAL'
+    )
 );
 
-CREATE TABLE certifications (
-    id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    trainee_id       BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    course_id        BIGINT REFERENCES courses(id) ON DELETE RESTRICT,
-    certificate_name VARCHAR(200) NOT NULL,
-    file_s3_key      VARCHAR(500) UNIQUE NOT NULL,
-    issued_at        DATE NOT NULL DEFAULT CURRENT_DATE,
-    UNIQUE (trainee_id, course_id)
+CREATE TABLE platform_kicks (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    target_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    kicked_by_admin_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    reason TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+    kicked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    restored_by_admin_id BIGINT REFERENCES users(id) ON DELETE RESTRICT,
+    restored_at TIMESTAMPTZ,
+    CONSTRAINT chk_platform_kick_not_self CHECK (target_user_id <> kicked_by_admin_id),
+    CONSTRAINT chk_platform_restore_consistency CHECK (
+        (restored_at IS NULL AND restored_by_admin_id IS NULL)
+        OR
+        (restored_at IS NOT NULL AND restored_by_admin_id IS NOT NULL AND restored_at >= kicked_at)
+    )
 );
 
-CREATE TABLE trainee_projects (
-    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    trainee_id  BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    title       VARCHAR(200) NOT NULL,
-    description TEXT,
-    repo_url    VARCHAR(500) NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE refresh_tokens (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ,
+    replaced_by_token_id BIGINT REFERENCES refresh_tokens(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_refresh_token_expiry CHECK (expires_at > created_at),
+    CONSTRAINT chk_refresh_token_revoked CHECK (revoked_at IS NULL OR revoked_at >= created_at)
 );
 
-CREATE TABLE trainee_resumes (
-    id               BIGINT PRIMARY KEY
-                     REFERENCES trainees(id) ON DELETE CASCADE,
-    file_s3_key      VARCHAR(500) NOT NULL,
-    extracted_tokens JSONB,
-    uploaded_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+CREATE UNIQUE INDEX uq_users_email_lower ON users (LOWER(TRIM(email)));
+CREATE UNIQUE INDEX uq_skills_name_lower ON skills (LOWER(TRIM(name)));
+CREATE UNIQUE INDEX uq_career_roles_title_lower ON career_roles (LOWER(TRIM(title)));
 
-CREATE TABLE roles (
-    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name        VARCHAR(150) UNIQUE NOT NULL,
-    category    domain_category NOT NULL,
-    description TEXT,
-    is_emerging BOOLEAN NOT NULL DEFAULT FALSE
-);
+CREATE INDEX idx_users_role_status ON users (role, status);
+CREATE INDEX idx_course_providers_approval_status ON course_providers (approval_status);
+CREATE INDEX idx_trainers_provider_id ON trainers (provider_id);
+CREATE INDEX idx_career_roles_filters ON career_roles (min_pay_lpa, max_pay_lpa, experience_years_required);
+CREATE INDEX idx_role_skills_skill_id ON role_skills (skill_id);
+CREATE INDEX idx_student_target_roles_role_id ON student_target_roles (role_id);
+CREATE INDEX idx_student_skills_skill_id ON student_skills (skill_id);
+CREATE INDEX idx_courses_provider_status ON courses (provider_id, status);
+CREATE INDEX idx_course_skills_skill_id ON course_skills (skill_id);
+CREATE INDEX idx_course_trainers_trainer_id ON course_trainers (trainer_id);
+CREATE INDEX idx_course_materials_course_id ON course_materials (course_id);
+CREATE INDEX idx_student_resumes_student_id ON student_resumes (student_id);
+CREATE INDEX idx_student_projects_student_id ON student_projects (student_id);
+CREATE INDEX idx_student_certificates_student_id ON student_certificates (student_id);
+CREATE INDEX idx_enrollments_course_status ON enrollments (course_id, status);
+CREATE INDEX idx_course_kicks_enrollment_id ON course_kicks (enrollment_id);
+CREATE INDEX idx_course_rejoin_requests_enrollment_id ON course_rejoin_requests (enrollment_id);
+CREATE INDEX idx_course_rejoin_requests_kick_id ON course_rejoin_requests (course_kick_id);
+CREATE INDEX idx_course_reviews_course_id ON course_reviews (course_id);
+CREATE INDEX idx_certification_coupons_student_used ON certification_coupons (student_id, used_at);
+CREATE INDEX idx_platform_feedback_type_status ON platform_feedback (feedback_type, status);
+CREATE INDEX idx_platform_kicks_target_user ON platform_kicks (target_user_id);
+CREATE INDEX idx_refresh_tokens_active_user ON refresh_tokens (user_id) WHERE revoked_at IS NULL;
+CREATE INDEX idx_refresh_tokens_expires_at ON refresh_tokens (expires_at);
 
-CREATE TABLE role_required_skills (
-    role_id              BIGINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-    skill_id             BIGINT NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
-    required_proficiency VARCHAR(30) NOT NULL DEFAULT 'INTERMEDIATE'
-                         CHECK (required_proficiency IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
-    PRIMARY KEY (role_id, skill_id)
-);
-
-CREATE TABLE trainee_target_roles (
-    trainee_id   BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    role_id      BIGINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-    target_level VARCHAR(50) NOT NULL DEFAULT 'ENTRY_LEVEL'
-                 CHECK (target_level IN ('INTERN', 'ENTRY_LEVEL', 'JUNIOR', 'MID_LEVEL', 'SENIOR')),
-    PRIMARY KEY (trainee_id, role_id)
-);
-
-CREATE TABLE employers (
-    id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name     VARCHAR(200) UNIQUE NOT NULL,
-    industry VARCHAR(100)
-);
-
-CREATE TABLE employment_records (
-    id                  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    trainee_id          BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    employer_id         BIGINT REFERENCES employers(id) ON DELETE SET NULL,
-    role_id             BIGINT REFERENCES roles(id) ON DELETE SET NULL,
-    employment_type     VARCHAR(30) NOT NULL
-                        CHECK (employment_type IN ('FULL_TIME', 'PART_TIME', 'INTERNSHIP', 'SELF_EMPLOYED')),
-    role_title          VARCHAR(150) NOT NULL,
-    start_date          DATE NOT NULL,
-    end_date            DATE,
-    is_current          BOOLEAN NOT NULL DEFAULT TRUE,
-    verification_status VARCHAR(30) NOT NULL DEFAULT 'UNVERIFIED'
-                        CHECK (verification_status IN ('UNVERIFIED', 'VERIFIED')),
-    training_relevance  VARCHAR(30)
-                        CHECK (training_relevance IN ('HIGH', 'MEDIUM', 'LOW', 'UNRELATED')),
-    job_source          VARCHAR(50)
-                        CHECK (job_source IN ('SELF_REPORTED', 'TRAINING_PROVIDER', 'EMPLOYER', 'JOB_PORTAL')),
-
-    CONSTRAINT chk_employment_dates
-        CHECK (end_date IS NULL OR end_date >= start_date),
-    CONSTRAINT chk_employment_current
-        CHECK (NOT is_current OR end_date IS NULL)
-);
-
-CREATE TABLE salary_history (
-    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    employment_id BIGINT NOT NULL REFERENCES employment_records(id) ON DELETE CASCADE,
-    salary_amount NUMERIC(12,2) NOT NULL CHECK (salary_amount >= 0),
-    salary_period VARCHAR(20) NOT NULL DEFAULT 'MONTHLY'
-                  CHECK (salary_period IN ('MONTHLY', 'YEARLY')),
-    recorded_at   DATE NOT NULL DEFAULT CURRENT_DATE
-);
-
-CREATE TABLE follow_up_batches (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    started_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    ended_at     TIMESTAMPTZ,
-    triggered_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
-
-    CONSTRAINT chk_followup_batch_times
-        CHECK (ended_at IS NULL OR ended_at >= started_at)
-);
-
-CREATE TABLE follow_ups (
-    id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    batch_id          BIGINT REFERENCES follow_up_batches(id) ON DELETE SET NULL,
-    trainee_id        BIGINT NOT NULL REFERENCES trainees(id) ON DELETE CASCADE,
-    scheduled_at      DATE NOT NULL,
-    completed_at      DATE,
-    employment_status VARCHAR(30)
-                      CHECK (employment_status IN (
-                          'FULL_TIME', 'PART_TIME', 'INTERNSHIP',
-                          'SELF_EMPLOYED', 'NOT_EMPLOYED'
-                      )),
-    response_status   VARCHAR(30) NOT NULL DEFAULT 'PENDING'
-                      CHECK (response_status IN ('PENDING', 'COMPLETED', 'NO_RESPONSE')),
-
-    CONSTRAINT chk_followup_completion
-        CHECK ((response_status = 'COMPLETED') = (completed_at IS NOT NULL))
-);
-
-CREATE TABLE follow_up_logs (
-    id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    follow_up_id         BIGINT NOT NULL
-                         REFERENCES follow_ups(id) ON DELETE CASCADE,
-    email_sent_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    email_status         VARCHAR(20) NOT NULL
-                         CHECK (email_status IN ('SENT', 'FAILED')),
-    email_subject        VARCHAR(255),
-    response_received_at TIMESTAMPTZ,
-    failure_reason       TEXT,
-
-    CONSTRAINT chk_followup_log_status
-        CHECK (
-            (email_status = 'SENT' AND failure_reason IS NULL)
-            OR (
-                email_status = 'FAILED'
-                AND failure_reason IS NOT NULL
-                AND response_received_at IS NULL
-            )
-        ),
-    CONSTRAINT chk_followup_log_response_time
-        CHECK (response_received_at IS NULL OR response_received_at >= email_sent_at)
-);
-
-CREATE TABLE platform_moderation_history (
-    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    target_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    action         VARCHAR(30) NOT NULL
-                   CHECK (action IN ('APPROVED', 'REJECTED', 'KICKED', 'RESTORED', 'AUTO_REMOVED')),
-    reason         TEXT,
-    acted_by       BIGINT REFERENCES users(id) ON DELETE SET NULL,
-    acted_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT chk_moderation_reason
-        CHECK (action NOT IN ('REJECTED', 'KICKED', 'AUTO_REMOVED') OR reason IS NOT NULL)
-);
-
-CREATE TRIGGER trg_users_updated_at
-    BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_trainees_updated_at
-    BEFORE UPDATE ON trainees FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_trainee_address_updated_at
-    BEFORE UPDATE ON trainee_address FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_course_providers_updated_at
-    BEFORE UPDATE ON course_providers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_trainers_updated_at
-    BEFORE UPDATE ON trainers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_courses_updated_at
-    BEFORE UPDATE ON courses FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_course_resources_updated_at
-    BEFORE UPDATE ON course_resources FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_course_enrolments_updated_at
-    BEFORE UPDATE ON course_enrolments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_course_reviews_updated_at
-    BEFORE UPDATE ON course_reviews FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
-CREATE UNIQUE INDEX uq_users_email_lower ON users (LOWER(email));
-CREATE INDEX idx_users_role ON users(role);
-
-CREATE INDEX idx_trainees_employment_status
-    ON trainees(current_employment_status)
-    WHERE NOT is_removed;
-CREATE INDEX idx_trainees_non_placement_cat
-    ON trainees(non_placement_reason_category)
-    WHERE NOT is_removed AND current_employment_status = 'NOT_EMPLOYED';
-CREATE INDEX idx_trainees_tracking_consent ON trainees(data_tracking_consent);
-CREATE INDEX idx_trainees_platform_kicked
-    ON trainees(removed_at DESC)
-    WHERE is_removed AND removal_type = 'KICKED';
-CREATE INDEX idx_address_district ON trainee_address(district);
-
-CREATE INDEX idx_course_providers_pending
-    ON course_providers(created_at DESC)
-    WHERE approval_status = 'PENDING' AND NOT is_removed;
-CREATE INDEX idx_course_providers_removed
-    ON course_providers(removed_at DESC)
-    WHERE is_removed;
-
-CREATE INDEX idx_trainers_provider ON trainers(provider_id);
-CREATE UNIQUE INDEX uq_trainers_provider_email_lower
-    ON trainers(provider_id, LOWER(email))
-    WHERE email IS NOT NULL;
-
-CREATE INDEX idx_courses_provider ON courses(provider_id);
-CREATE INDEX idx_courses_category ON courses(category);
-CREATE INDEX idx_course_resources_course
-    ON course_resources(course_id, resource_type, display_order)
-    WHERE is_active;
-CREATE INDEX idx_course_trainers_course_provider ON course_trainers(course_id, provider_id);
-CREATE INDEX idx_course_trainers_trainer_provider ON course_trainers(trainer_id, provider_id);
-CREATE INDEX idx_skills_category ON skills(category);
-CREATE INDEX idx_course_skills_skill ON course_skills(skill_id);
-CREATE INDEX idx_trainee_skills_skill ON trainee_skills(skill_id);
-
-CREATE INDEX idx_enrolments_course_status ON course_enrolments(course_id, status);
-CREATE INDEX idx_enrolments_status ON course_enrolments(status);
-CREATE INDEX idx_enrolments_kicked_by_course
-    ON course_enrolments(course_id, terminated_at DESC)
-    WHERE status = 'KICKED';
-CREATE INDEX idx_course_enrolment_history_enrolment
-    ON course_enrolment_history(enrolment_id, changed_at DESC);
-CREATE INDEX idx_course_enrolment_history_changed_by
-    ON course_enrolment_history(changed_by);
-CREATE INDEX idx_course_reviews_course ON course_reviews(course_id, created_at DESC);
-
-CREATE INDEX idx_certifications_course
-    ON certifications(course_id)
+CREATE UNIQUE INDEX uq_student_internal_course_cert
+    ON student_certificates (student_id, course_id)
     WHERE course_id IS NOT NULL;
-CREATE INDEX idx_projects_trainee ON trainee_projects(trainee_id);
-CREATE INDEX idx_resumes_extracted_tokens ON trainee_resumes USING GIN (extracted_tokens);
 
-CREATE INDEX idx_roles_emerging ON roles(id) WHERE is_emerging;
-CREATE INDEX idx_role_req_skills_skill ON role_required_skills(skill_id);
-CREATE INDEX idx_target_roles_role ON trainee_target_roles(role_id);
+CREATE UNIQUE INDEX uq_pending_rejoin_per_enrollment
+    ON course_rejoin_requests (enrollment_id)
+    WHERE status = 'PENDING';
 
-CREATE INDEX idx_employment_trainee ON employment_records(trainee_id);
-CREATE INDEX idx_employment_employer ON employment_records(employer_id);
-CREATE INDEX idx_employment_role ON employment_records(role_id);
-CREATE INDEX idx_employment_type ON employment_records(employment_type);
-CREATE INDEX idx_salary_employment ON salary_history(employment_id, recorded_at DESC);
+CREATE UNIQUE INDEX uq_active_platform_kick
+    ON platform_kicks (target_user_id)
+    WHERE restored_at IS NULL;
 
-CREATE INDEX idx_followup_batches_started ON follow_up_batches(started_at DESC);
-CREATE INDEX idx_followups_batch_response
-    ON follow_ups(batch_id, response_status)
-    WHERE batch_id IS NOT NULL;
-CREATE INDEX idx_followups_trainee ON follow_ups(trainee_id, scheduled_at DESC);
-CREATE INDEX idx_followups_pending_schedule
-    ON follow_ups(scheduled_at)
-    WHERE response_status = 'PENDING';
-CREATE INDEX idx_followup_logs_followup
-    ON follow_up_logs(follow_up_id, email_sent_at DESC);
-CREATE INDEX idx_followup_logs_failed
-    ON follow_up_logs(follow_up_id)
-    WHERE email_status = 'FAILED';
-
-CREATE INDEX idx_moderation_target ON platform_moderation_history(target_user_id, acted_at DESC);
-CREATE INDEX idx_moderation_actor ON platform_moderation_history(acted_by);
+CREATE TRIGGER trg_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_students_updated_at BEFORE UPDATE ON students FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_course_providers_updated_at BEFORE UPDATE ON course_providers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_trainers_updated_at BEFORE UPDATE ON trainers FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_career_roles_updated_at BEFORE UPDATE ON career_roles FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_student_projects_updated_at BEFORE UPDATE ON student_projects FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_courses_updated_at BEFORE UPDATE ON courses FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_enrollments_updated_at BEFORE UPDATE ON enrollments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_course_reviews_updated_at BEFORE UPDATE ON course_reviews FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_platform_feedback_updated_at BEFORE UPDATE ON platform_feedback FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 COMMIT;
