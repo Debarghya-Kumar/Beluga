@@ -6,6 +6,7 @@ node_modules/
 *.local
 !.env.example
 !**/.env.example
+.vscode/
 
 # Build & runtime artifacts
 dist/
