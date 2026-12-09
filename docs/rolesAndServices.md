@@ -29,7 +29,7 @@
 
 ---
 
-# Skill-Track services:
+# Beluga services:
 
 ## **Core service:**
 - List all the trainees -> Click on them to go to their profiles.

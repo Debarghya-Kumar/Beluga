@@ -10,18 +10,18 @@ RESTART IDENTITY CASCADE;
 
 INSERT INTO users (id, email, password_hash, role, avatar_url, is_active)
 OVERRIDING SYSTEM VALUE VALUES
-    (1,  'admin@skilltrack.in',          '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN',           'https://cdn.skilltrack.in/avatars/admin-1.png',   TRUE),
-    (2,  'contact@wbtechskills.gov.in',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', 'https://cdn.skilltrack.in/avatars/provider-2.png', TRUE),
-    (3,  'hello@cloudcraftacademy.in',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', 'https://cdn.skilltrack.in/avatars/provider-3.png', TRUE),
-    (4,  'apply@nextgenlabs.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', NULL,                                               FALSE),
-    (5,  'info@rapidcertbootcamps.in',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', NULL,                                               FALSE),
-    (6,  'arjun.sen@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.skilltrack.in/avatars/trainee-6.png',  TRUE),
-    (7,  'priya.das@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.skilltrack.in/avatars/trainee-7.png',  TRUE),
-    (8,  'rohit.verma@example.in',       '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.skilltrack.in/avatars/trainee-8.png',  TRUE),
-    (9,  'sneha.roy@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.skilltrack.in/avatars/trainee-9.png',  TRUE),
-    (10, 'vikram.bose@example.in',       '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         NULL,                                               FALSE),
-    (11, 'removed_11@anonymised.invalid','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         NULL,                                               FALSE),
-    (12, 'kabir.nair@example.in',        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.skilltrack.in/avatars/trainee-12.png', TRUE);
+    (1,  'admin@beluga.in',              '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN',           'https://cdn.beluga.in/avatars/admin-1.png',      TRUE),
+    (2,  'contact@wbtechskills.gov.in',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', 'https://cdn.beluga.in/avatars/provider-2.png',   TRUE),
+    (3,  'hello@cloudcraftacademy.in',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', 'https://cdn.beluga.in/avatars/provider-3.png',   TRUE),
+    (4,  'apply@nextgenlabs.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', NULL,                                             FALSE),
+    (5,  'info@rapidcertbootcamps.in',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'COURSE_PROVIDER', NULL,                                             FALSE),
+    (6,  'arjun.sen@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.beluga.in/avatars/trainee-6.png',    TRUE),
+    (7,  'priya.das@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.beluga.in/avatars/trainee-7.png',    TRUE),
+    (8,  'rohit.verma@example.in',       '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.beluga.in/avatars/trainee-8.png',    TRUE),
+    (9,  'sneha.roy@example.in',         '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.beluga.in/avatars/trainee-9.png',    TRUE),
+    (10, 'vikram.bose@example.in',       '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         NULL,                                             FALSE),
+    (11, 'removed_11@anonymised.invalid','$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         NULL,                                             FALSE),
+    (12, 'kabir.nair@example.in',        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TRAINEE',         'https://cdn.beluga.in/avatars/trainee-12.png',   TRUE);
 
 INSERT INTO trainees (
     id, name, date_of_birth, last_educational_qualification,
@@ -88,10 +88,10 @@ INSERT INTO courses (
 INSERT INTO course_resources (id, course_id, title, resource_type, resource_url, thumbnail_url, display_order, is_active)
 OVERRIDING SYSTEM VALUE VALUES
     (1, 1, 'Spring Boot Architecture Walkthrough', 'VIDEO', 'https://www.youtube.com/watch?v=sbArch001', 'https://img.youtube.com/vi/sbArch001/hqdefault.jpg', 1, TRUE),
-    (2, 1, 'Spring Data JPA Reference Notes',      'PDF',   's3://skilltrack-resources/courses/1/jpa-notes.pdf', NULL,                                        2, TRUE),
+    (2, 1, 'Spring Data JPA Reference Notes',      'PDF',   's3://beluga-resources/courses/1/jpa-notes.pdf', NULL,                                            2, TRUE),
     (3, 2, 'EXPLAIN ANALYZE Deep Dive',            'VIDEO', 'https://www.youtube.com/watch?v=pgPlan002', 'https://img.youtube.com/vi/pgPlan002/hqdefault.jpg', 1, TRUE),
     (4, 3, 'Container Networking & Compose',       'VIDEO', 'https://www.youtube.com/watch?v=dkNet003',  'https://img.youtube.com/vi/dkNet003/hqdefault.jpg',  1, TRUE),
-    (5, 3, 'AWS IAM Least-Privilege Checklist',    'DOCUMENT', 's3://skilltrack-resources/courses/3/iam-checklist.docx', NULL,                                2, TRUE),
+    (5, 3, 'AWS IAM Least-Privilege Checklist',    'DOCUMENT', 's3://beluga-resources/courses/3/iam-checklist.docx', NULL,                                    2, TRUE),
     (6, 4, 'Structured Extraction with LLMs',      'VIDEO', 'https://www.youtube.com/watch?v=llmExt004', 'https://img.youtube.com/vi/llmExt004/hqdefault.jpg', 1, TRUE),
     (7, 4, 'Prompt Evaluation Benchmark Repo',     'LINK',  'https://github.com/cloudcraft-academy/llm-eval-lab', NULL,                                       2, TRUE);
 
@@ -276,16 +276,16 @@ OVERRIDING SYSTEM VALUE VALUES
 
 INSERT INTO follow_up_logs (id, follow_up_id, email_sent_at, email_status, email_subject, response_received_at, failure_reason)
 OVERRIDING SYSTEM VALUE VALUES
-    (1,  1, '2026-09-01 09:01:00+05:30', 'SENT',   'Skill-Track Monthly Check-in (Sep 2026)', NULL,                        NULL),
-    (2,  2, '2026-10-01 09:00:45+05:30', 'SENT',   'Skill-Track Monthly Check-in (Oct 2026)', '2026-10-02 10:15:00+05:30', NULL),
-    (3,  3, '2026-10-01 09:01:10+05:30', 'SENT',   'Skill-Track Monthly Check-in (Oct 2026)', '2026-10-03 18:40:00+05:30', NULL),
-    (4,  4, '2026-10-01 09:01:30+05:30', 'SENT',   'Skill-Track Monthly Check-in (Oct 2026)', NULL,                        NULL),
-    (5,  5, '2026-11-01 09:00:30+05:30', 'SENT',   'Skill-Track Monthly Check-in (Nov 2026)', '2026-11-02 11:05:00+05:30', NULL),
-    (6,  6, '2026-11-01 09:00:50+05:30', 'SENT',   'Skill-Track Monthly Check-in (Nov 2026)', NULL,                        NULL),
-    (7,  7, '2026-11-01 09:01:15+05:30', 'FAILED', 'Skill-Track Monthly Check-in (Nov 2026)', NULL,                        'SMTP 421 temporary rate limit exceeded'),
-    (8,  7, '2026-11-01 09:16:15+05:30', 'SENT',   'Skill-Track Monthly Check-in (Nov 2026)', NULL,                        NULL),
-    (9,  8, '2026-11-01 09:01:40+05:30', 'SENT',   'Skill-Track Monthly Check-in (Nov 2026)', NULL,                        NULL),
-    (10, 9, '2026-11-01 09:02:05+05:30', 'SENT',   'Skill-Track Monthly Check-in (Nov 2026)', '2026-11-03 14:22:00+05:30', NULL);
+    (1,  1, '2026-09-01 09:01:00+05:30', 'SENT',   'Beluga Monthly Check-in (Sep 2026)', NULL,                        NULL),
+    (2,  2, '2026-10-01 09:00:45+05:30', 'SENT',   'Beluga Monthly Check-in (Oct 2026)', '2026-10-02 10:15:00+05:30', NULL),
+    (3,  3, '2026-10-01 09:01:10+05:30', 'SENT',   'Beluga Monthly Check-in (Oct 2026)', '2026-10-03 18:40:00+05:30', NULL),
+    (4,  4, '2026-10-01 09:01:30+05:30', 'SENT',   'Beluga Monthly Check-in (Oct 2026)', NULL,                        NULL),
+    (5,  5, '2026-11-01 09:00:30+05:30', 'SENT',   'Beluga Monthly Check-in (Nov 2026)', '2026-11-02 11:05:00+05:30', NULL),
+    (6,  6, '2026-11-01 09:00:50+05:30', 'SENT',   'Beluga Monthly Check-in (Nov 2026)', NULL,                        NULL),
+    (7,  7, '2026-11-01 09:01:15+05:30', 'FAILED', 'Beluga Monthly Check-in (Nov 2026)', NULL,                        'SMTP 421 temporary rate limit exceeded'),
+    (8,  7, '2026-11-01 09:16:15+05:30', 'SENT',   'Beluga Monthly Check-in (Nov 2026)', NULL,                        NULL),
+    (9,  8, '2026-11-01 09:01:40+05:30', 'SENT',   'Beluga Monthly Check-in (Nov 2026)', NULL,                        NULL),
+    (10, 9, '2026-11-01 09:02:05+05:30', 'SENT',   'Beluga Monthly Check-in (Nov 2026)', '2026-11-03 14:22:00+05:30', NULL);
 
 INSERT INTO platform_moderation_history (id, target_user_id, action, reason, acted_by, acted_at)
 OVERRIDING SYSTEM VALUE VALUES

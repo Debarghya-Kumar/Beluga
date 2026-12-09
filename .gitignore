@@ -70,3 +70,6 @@ HELP.md
 *.njsproj
 *.sln
 *.sw?
+.vscode/
+
+frontend2/

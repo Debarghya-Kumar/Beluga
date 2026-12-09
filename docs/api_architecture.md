@@ -194,7 +194,7 @@ Follow these five rules for every route:
 
 ```json
 {
-  "type": "https://api.skilltrack.local/errors/validation-failed",
+  "type": "https://api.beluga.local/errors/validation-failed",
   "title": "Input validation failed",
   "status": 422,
   "detail": "One or more request fields failed checks.",

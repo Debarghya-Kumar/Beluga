@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beluga</title>
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('beluga-theme')
+          const prefersDark = window.matchMedia(
+            '(prefers-color-scheme: dark)',
+          ).matches
+          const isDark =
+            stored === 'dark' || (stored !== 'light' && prefersDark)
+          document.documentElement.classList.toggle('dark', isDark)
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+          const palette = localStorage.getItem('beluga-color-palette')
+          if (palette && palette !== 'red' && /^[a-z]+$/.test(palette)) {
+            document.documentElement.dataset.palette = palette
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
