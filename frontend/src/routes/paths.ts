@@ -1,6 +1,10 @@
 export const ROUTES = {
 	public: {
 		home: "/",
+		features: "/features",
+		courses: "/courses",
+		reviews: "/reviews",
+		about: "/about",
 		login: "/login",
 		register: "/register",
 	},

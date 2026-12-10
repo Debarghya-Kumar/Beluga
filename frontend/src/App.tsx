@@ -4,9 +4,19 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { AppLayout } from '@/layouts/AppLayout'
 import { PublicLayout } from '@/layouts/PublicLayout'
+import { PublicMarketingLayout } from '@/layouts/PublicMarketingLayout'
 import { ROUTES } from '@/routes/paths'
 
 const LandingPage = lazy(() => import('@/public/LandingPage'))
+const FeaturesPage = lazy(() => import('@/public/FeaturesPage'))
+const CoursesShowcasePage = lazy(
+  () => import('@/public/CoursesShowcasePage'),
+)
+const ReviewsPage = lazy(() => import('@/public/ReviewsPage'))
+const AboutPage = lazy(() => import('@/public/AboutPage'))
+const FooterComponent11Page = lazy(
+  () => import('@/public/FooterComponent11Page'),
+)
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 
@@ -41,10 +51,24 @@ export function App() {
       <BrowserRouter>
         <Suspense fallback={<div className="min-h-svh bg-background" />}>
           <Routes>
-          <Route element={<PublicLayout />}>
+          <Route element={<PublicMarketingLayout />}>
             <Route path={ROUTES.public.home} element={<LandingPage />} />
+            <Route path={ROUTES.public.features} element={<FeaturesPage />} />
+            <Route
+              path={ROUTES.public.courses}
+              element={<CoursesShowcasePage />}
+            />
+            <Route path={ROUTES.public.reviews} element={<ReviewsPage />} />
+            <Route path={ROUTES.public.about} element={<AboutPage />} />
+          </Route>
+
+          <Route element={<PublicLayout />}>
             <Route path={ROUTES.public.login} element={<LoginPage />} />
             <Route path={ROUTES.public.register} element={<RegisterPage />} />
+            <Route
+              path="/footer-component-11"
+              element={<FooterComponent11Page />}
+            />
           </Route>
 
           <Route element={<AppLayout />}>

@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { RiBookMarkedLine } from '@remixicon/react'
 import { cn } from 'cn'
 import { Link } from 'react-router-dom'
 
@@ -39,11 +38,8 @@ export function AuthSplitLayout({
         >
           <Link
             to={ROUTES.public.home}
-            className="flex items-center gap-2 font-medium"
+            className="flex items-center font-semibold tracking-tight"
           >
-            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <RiBookMarkedLine className="size-4" />
-            </div>
             Beluga
           </Link>
         </div>

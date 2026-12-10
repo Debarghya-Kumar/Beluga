@@ -1,6 +1,5 @@
 import * as React from 'react'
 import {
-  RiBookMarkedLine,
   RiBookOpenLine,
   RiBriefcaseLine,
   RiBuildingLine,
@@ -118,9 +117,11 @@ export function AppSidebar({
               tooltip="Beluga"
               render={<Link to={ROUTES.public.home} />}
             >
-              <RiBookMarkedLine className="size-5! shrink-0" />
               <span className="text-base font-semibold group-data-[collapsible=icon]:hidden">
                 Beluga
+              </span>
+              <span className="hidden text-base font-semibold group-data-[collapsible=icon]:inline">
+                B
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
